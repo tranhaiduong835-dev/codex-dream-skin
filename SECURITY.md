@@ -70,6 +70,25 @@ Those checks reduce accidental targeting and stale-process mistakes. They do
 not add authentication to CDP and do not protect Codex from other software that
 is already running on the same computer.
 
+## Local MCP status tool
+
+The optional stdio MCP server exposes only `get_status`, with no caller-supplied
+arguments. On Windows it starts the fixed system PowerShell executable without
+a shell, applies a timeout and output-size cap, checks managed-state paths for
+reparse points, and invokes the existing verifier without a screenshot path.
+The response is reduced to support/verification booleans, target count, and a
+fixed message; renderer text, paths, and raw process output are discarded.
+Other operating systems report unsupported without launching PowerShell. The
+tool does not expose install, launch, apply, or restore operations. Its status
+still depends on local CDP, so the same local-process exposure above applies.
+
+可选的 stdio MCP 服务仅公开无参数的 `get_status`。Windows 上它使用固定的系统
+PowerShell 路径、不启用 shell，并设置运行时限和输出大小上限；先检查受管理状态路径
+是否含 reparse point，再调用不带截图参数的现有验证脚本。返回值只包含平台/验证布尔值、
+目标数量和固定消息；渲染器文字、本机路径及进程原始输出都会被丢弃。其他操作系统会直接
+报告不支持，不启动 PowerShell。该工具不提供安装、启动、应用或恢复操作。状态检查仍依赖
+本机 CDP，因此仍受上述本机进程风险影响。
+
 平台脚本会在敏感生命周期操作前校验 Codex 安装或包身份、进程身份、回环监听归属、
 renderer 目标形状和已记录的 injector 状态。这些校验能减少误操作和陈旧进程问题，
 但不会给 CDP 增加认证，也不能防御同一台电脑上已经运行的其他软件。

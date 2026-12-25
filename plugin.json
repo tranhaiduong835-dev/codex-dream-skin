@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "codex-dream-skin",
+  "version": "1.5.20",
+  "description": "A Windows theme manager and renderer skin for the Codex desktop app, with a read-only local status check.",
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/dream-skin/SKILL.md"
+    }
+  }
+}
