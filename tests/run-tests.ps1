@@ -6,6 +6,7 @@ $Root = Join-Path (Split-Path -Parent $PSScriptRoot) 'windows'
 . (Join-Path $Root 'scripts\common-windows.ps1')
 . (Join-Path $Root 'scripts\theme-windows.ps1')
 . (Join-Path $Root 'scripts\localization-windows.ps1')
+& (Join-Path $PSScriptRoot 'runtime-required-files.tests.ps1')
 & (Join-Path $PSScriptRoot 'theme-manager-maintenance.tests.ps1')
 & (Join-Path $PSScriptRoot 'codex-home.tests.ps1')
 

@@ -480,6 +480,7 @@ function Install-DreamSkinRuntimeEngine {
     'assets\safe-css-validator.mjs',
     'assets\selectors.json',
     'assets\theme-package-validator.mjs',
+    'assets\theme-preferences.mjs',
     'assets\theme.json',
     'scripts\apply-community-theme.ps1',
     'scripts\common-windows.ps1',
@@ -760,6 +761,13 @@ function Assert-DreamSkinTrustedNodeImage {
   Import-DreamSkinPowerShellSecurityModule
   $signature = Get-AuthenticodeSignature -LiteralPath $Path -ErrorAction Stop
   if ("$($signature.Status)" -ine 'Valid') {
+    if ("$($signature.Status)" -ieq 'UnknownError') {
+      $statusMessage = ("$($signature.StatusMessage)" -replace '[\x00-\x1f\x7f]', ' ').Trim()
+      $signerSubject = ("$($signature.SignerCertificate.Subject)" -replace '[\x00-\x1f\x7f]', ' ').Trim()
+      if (-not $statusMessage) { $statusMessage = '<unavailable>' }
+      if (-not $signerSubject) { $signerSubject = '<none>' }
+      throw "The Node.js runtime is not validly signed: $Path (UnknownError). StatusMessage: $statusMessage; SignerCertificate.Subject: $signerSubject"
+    }
     throw "The Node.js runtime is not validly signed: $Path ($($signature.Status))."
   }
   $subject = "$($signature.SignerCertificate.Subject)"

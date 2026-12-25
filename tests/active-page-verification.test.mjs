@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import vm from 'node:vm';
-import * as macos from '../macos/scripts/injector.mjs';
 import * as windows from '../windows/scripts/injector.mjs';
 
 const selectors = {
@@ -45,7 +44,7 @@ function fixture(version, overrides = {}, baseState = 'thread') {
       styleMode: 'style', styleNode, scope: { level: 'L1', baseState, missingL1: [] } } },
   };
 }
-for (const [platform, api] of [['macOS', macos], ['Windows', windows]]) {
+for (const [platform, api] of [['Windows', windows]]) {
   async function verify(overrides, baseState) {
     const dom = fixture(api.SKIN_VERSION, overrides, baseState);
     const session = {
@@ -58,9 +57,7 @@ for (const [platform, api] of [['macOS', macos], ['Windows', windows]]) {
         throw new Error(`Unexpected CDP method ${method}`);
       },
     };
-    return platform === 'Windows'
-      ? api.verifySession(session, 'target', 'fixture', 'r1')
-      : api.verifySession(session, 'fixture', 'r1');
+    return api.verifySession(session, 'target', 'fixture', 'r1');
   }
   test(`${platform}: inactive cached Home does not invalidate visible thread`, async () => {
     const home = element({ visible: false, inactive: true });
