@@ -1,44 +1,60 @@
-# Native Windows theme manager
+# Codex Dream Skin
 
-Open **Codex Dream Skin** from the desktop or Start Menu, or double-click its tray
-icon. All entries open the same native manager; repeat launches activate the
-existing window. The former PowerShell theme-selection window is removed. The window
-adjusts the current theme's transparency (0–100%) and can restore **Follow theme**.
-The existing renderer observes `theme-preferences.json`; authored alpha is used
-when there is no local override, with 30% as the default.
+[简体中文](README.zh-CN.md) · [Codex skill](skills/dream-skin/SKILL.md) · [Security notes](SECURITY.md)
 
-Select an inactive saved theme and choose **Move to Recycle Bin…** to remove its
-local directory after confirmation. The active theme must be switched from the
-existing tray first. Source ZIPs, active snapshots and recovery files are kept.
-The manager uses the same per-user Operation and ThemeImport mutexes as the
-existing runtime and rejects linked or redirected paths.
+Codex Dream Skin is an unofficial Windows theme manager and renderer skin for the Microsoft Store `OpenAI.Codex` desktop app. Its PowerShell and Node.js tools install, launch, verify, and restore the skin without modifying `WindowsApps`, `app.asar`, or the official app signature.
 
-## Build and checks
+The repository is also a local Codex plugin. It includes the `dream-skin` skill and one optional, read-only MCP tool, `get_status`, which calls the existing Windows verifier and returns only a small status summary. Installation, launch, theme changes, and restore remain in the existing Windows scripts; MCP exposes no mutating actions.
 
-Requires .NET SDK 8 or newer and Node.js for the packaging helper. No installed
-.NET runtime is required by the published self-contained `win-x64` executable.
+## Requirements
 
-```sh
-dotnet run --project windows/theme-manager/Tests/DreamSkin.ThemeManager.Tests.csproj -c Release
-node tools/build-theme-manager.mjs
+- Windows 10 or newer, x64, with Windows PowerShell 5.1+.
+- The official Store `OpenAI.Codex` package registered for the current user.
+- Node.js 22.12+ for the plugin MCP server and Windows runtime tools.
+- .NET SDK 8+ only when building the Theme Manager executable.
+- Codex desktop with local plugin support to use the plugin and MCP tool.
+
+## Install the local Codex plugin
+
+From the repository root, install the pinned MCP dependencies:
+
+```powershell
+npm ci
 ```
 
-The helper writes `windows/assets/theme-manager/DreamSkin.ThemeManager.exe` so the
-existing installer assets stage includes it. Set `DOTNET` to an absolute SDK
-executable path when it is not on PATH.
+From the repository root, register the local marketplace with `codex plugin marketplace add .`. Then start Codex and use `/plugins` to find, install, and enable `Codex Dream Skin`. The plugin skill is at [`skills/dream-skin/SKILL.md`](skills/dream-skin/SKILL.md); on Windows, Codex can call `get_status` to check the running renderer. The status tool returns no page text, local paths, or raw verifier output.
 
-On Windows, run the native integration checks under the test user's session:
+## Install and run the Windows skin
 
-```sh
-dotnet run --project windows/theme-manager/NativeTests/DreamSkin.ThemeManager.NativeTests.csproj -c Release
+Run from the repository root in PowerShell. This builds the generated manager executable locally; it is intentionally not committed.
+
+```powershell
+node .\tools\sync-runtime-assets.mjs --check
+node .\tools\build-theme-manager.mjs
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\windows\scripts\install-dream-skin.ps1
 ```
 
-These check mutex contention and recycle an isolated generated fixture, then
-confirm that it appears in the real Recycle Bin with its original location.
-The fixture remains in the test user's Recycle Bin. The normal test project
-checks preference preservation, alpha precedence, atomic writes, and deletion
-boundaries without moving any user theme.
+Close Codex and the Dream Skin tray before installation. After installation, launch and verify with:
 
-Manual Windows acceptance still covers launching the packaged shortcut, keyboard
-and display scaling, 0/100% and Follow theme in a live Codex window, external
-active-theme changes, cancel/confirm deletion, and restoration from Recycle Bin.
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\windows\scripts\start-dream-skin.ps1 -PromptRestart
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\windows\scripts\verify-dream-skin.ps1
+```
+
+Restore the normal appearance and close the managed debug session with:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\windows\scripts\restore-dream-skin.ps1 -RestoreBaseTheme -PromptRestart
+```
+
+Never use `ExecutionPolicy Bypass` or modify `WindowsApps`/`app.asar`. CDP binds to loopback but has no same-user authentication; use restore when the managed session is no longer needed.
+
+## Layout
+
+- `plugin.json`, `mcp.json`, `.agents/plugins/marketplace.json` — plugin and local marketplace registration.
+- `skills/dream-skin/` — Codex instructions and guarded Windows workflow.
+- `mcp/` — the read-only MCP adapter and server.
+- `windows/` — Windows scripts, assets, .NET Theme Manager, and installer.
+- `tools/` and `tests/` — existing build/diagnostic tools and regression checks.
+
+Run `npm run test:mcp` for the plugin/MCP checks. See [`windows/README.md`](windows/README.md) for a short Windows guide. This is an unofficial community project, not an OpenAI product. See [LICENSE](LICENSE).

@@ -2,3 +2,5 @@
 **/obj/
 publish/
 .test-data-*/
+node_modules/
+windows/assets/theme-manager/DreamSkin.ThemeManager.exe
