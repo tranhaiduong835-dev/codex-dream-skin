@@ -98,4 +98,4 @@
 - [x] Run Ponytail review and attempt a focused security diff scan; the scanner could not resolve this checkout's HEAD, so no completed scan is claimed.
 - [x] Review staged paths and binary sizes; generated EXE and `TASK_PROGRESS.md` are excluded.
 - [x] Commit with an English message describing Codex plugin and read-only MCP integration (`b75cc46`).
-- [ ] Push only the current feature branch to `origin` after verifying its remote tracking state; do not force-push.
+- [x] Push only the current feature branch to `origin` after verifying its remote tracking state; no force-push used.
